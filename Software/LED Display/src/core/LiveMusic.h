@@ -47,7 +47,10 @@ class LiveMusicInput {
         periodMs += (interval / steps - periodMs) * 0.06f;
         beatAt = now;
         // A late onset corrects the grid without flashing twice for one beat.
-        if (now - pulseAt > periodMs * 0.5f) rhythmPulse = 1.0f;
+        if (now - pulseAt > periodMs * 0.5f) {
+          rhythmPulse = 1.0f;
+          ++rhythmPulses;
+        }
         pulseAt = now;
       }
       return;
@@ -127,6 +130,7 @@ class LiveMusicInput {
       beatAt = now;
       pulseAt = now;
       rhythmPulse = 1.0f;
+      ++rhythmPulses;
     }
   }
 
@@ -155,6 +159,7 @@ class LiveMusicInput {
   float rhythmPulse = 0.0f;
   uint32_t receivedFrames = 0;
   uint32_t receivedOnsets = 0;
+  uint32_t rhythmPulses = 0;
 
   float tempoBpm() const { return rhythmStable ? 60000.0f / periodMs : 0.0f; }
 
@@ -201,6 +206,7 @@ class LiveMusicInput {
       pulseAt += static_cast<uint32_t>(steps * periodMs);
       // Preserve the grid phase even if a display frame arrives late.
       rhythmPulse = expf(-static_cast<float>(now - pulseAt) / 45.0f);
+      ++rhythmPulses;
     }
   }
 };

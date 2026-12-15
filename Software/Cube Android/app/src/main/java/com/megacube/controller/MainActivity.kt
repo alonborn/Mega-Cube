@@ -53,6 +53,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -75,6 +76,7 @@ private fun MegaCubeApp() {
     var connection by remember { mutableStateOf(ConnectionState.DISCONNECTED) }
     var status by remember { mutableStateOf("Ready") }
     val context = androidx.compose.ui.platform.LocalContext.current
+    val view = LocalView.current
     val mainHandler = remember { Handler(Looper.getMainLooper()) }
     var activeAnimation by remember { mutableIntStateOf(-1) }
     var foreground by remember { mutableStateOf(true) }
@@ -121,6 +123,14 @@ private fun MegaCubeApp() {
         if (granted) pendingLiveAnimation?.let(manager::selectAnimation)
         else status = "Microphone permission is required"
         pendingLiveAnimation = null
+    }
+
+    val keepScreenAwake = connection == ConnectionState.CONNECTED &&
+        activeAnimation in 38..39 && foreground
+    DisposableEffect(view, keepScreenAwake) {
+        val previous = view.keepScreenOn
+        view.keepScreenOn = keepScreenAwake
+        onDispose { view.keepScreenOn = previous }
     }
 
     LaunchedEffect(connection, activeAnimation, foreground, liveEnabled, microphonePermission) {
